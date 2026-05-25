@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Incident Response Agent — Setup Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Khula:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:       #005596;
+    --light-blue: #4597D3;
+    --green:      #5BC2A7;
+    --orange:     #F5BB41;
+    --gray:       #A7A8A9;
+    --purple:     #9D1D96;
+    --white:      #FFFFFF;
+    --dark:       #1A1A2E;
+    --text:       #222222;
+    --bg:         #F8FAFB;
+    --card:       #FFFFFF;
+    --border:     #E2E8F0;
+    --code-bg:    #0F1729;
+    --font-head:  'Poppins', Arial, sans-serif;
+    --font-body:  'Khula', 'Open Sans', sans-serif;
+    --font-mono:  'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ── Sidebar nav ── */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: var(--dark);
+    overflow-y: auto;
+    z-index: 100;
+    padding: 0 0 2rem 0;
+  }
+
+  .sidebar-logo {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-logo .product-name {
+    font-family: var(--font-head);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 0.5rem;
+  }
+
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .logo-square {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--blue), var(--light-blue));
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 0.8rem;
+    color: white;
+  }
+
+  .logo-text {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1rem;
+    color: white;
+  }
+
+  .nav-section {
+    padding: 0.75rem 1.5rem 0.25rem;
+    font-family: var(--font-head);
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gray);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 1.5rem;
+    color: rgba(255,255,255,0.65);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-family: var(--font-body);
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+
+  .nav-item:hover {
+    color: white;
+    background: rgba(255,255,255,0.05);
+    border-left-color: var(--light-blue);
+  }
+
+  .nav-item .num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--light-blue);
+    min-width: 18px;
+  }
+
+  /* ── Main content ── */
+  .main {
+    margin-left: 260px;
+    min-height: 100vh;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, var(--blue) 0%, #003a6e 50%, var(--dark) 100%);
+    padding: 4rem 3rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(69,151,211,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(91,194,167,0.15);
+    border: 1px solid rgba(91,194,167,0.3);
+    color: var(--green);
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-family: var(--font-head);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 span {
+    color: var(--orange);
+  }
+
+  .hero-sub {
+    color: rgba(255,255,255,0.7);
+    font-size: 1rem;
+    max-width: 620px;
+    margin-bottom: 2rem;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255,255,255,0.55);
+    font-size: 0.825rem;
+  }
+
+  .meta-chip .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  /* ── Flow diagram ── */
+  .flow-section {
+    background: white;
+    padding: 2.5rem 3rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: var(--font-head);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--light-blue);
+    margin-bottom: 0.5rem;
+  }
+
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  .flow-node {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    min-width: 120px;
+  }
+
+  .flow-node .icon { font-size: 1.4rem; }
+  .flow-node .label {
+    font-family: var(--font-head);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--blue);
+    margin-top: 0.25rem;
+  }
+
+  .flow-arrow {
+    color: var(--light-blue);
+    font-size: 1.2rem;
+    padding: 0 0.4rem;
+    font-weight: 600;
+  }
+
+  /* ── Steps ── */
+  .content {
+    padding: 2rem 3rem 4rem;
+    max-width: 900px;
+  }
+
+  .step-block {
+    margin-bottom: 2.5rem;
+    scroll-margin-top: 2rem;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .step-num {
+    width: 36px; height: 36px;
+    background: var(--blue);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+  }
+
+  .step-title {
+    font-family: var(--font-head);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .step-body {
+    padding-left: 52px;
+  }
+
+  .step-body p {
+    color: #444;
+    margin-bottom: 0.75rem;
+    line-height: 1.75;
+  }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--code-bg);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    margin: 0.75rem 0 1rem;
+    border-left: 3px solid var(--light-blue);
+    position: relative;
+  }
+
+  pre code {
+    font-family: var(--font-mono);
+    font-size: 0.825rem;
+    line-height: 1.6;
+    color: #E2E8F0;
+  }
+
+  .code-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.25rem;
+    margin-top: 0.75rem;
+  }
+
+  .hlc  { color: #68D391; } /* commands */
+  .hls  { color: #F6E05E; } /* strings */
+  .hlk  { color: #76E4F7; } /* keys/keywords */
+  .hlc2 { color: #718096; } /* comments */
+  .hlo  { color: var(--orange); } /* orange accents */
+
+  /* ── Callout boxes ── */
+  .callout {
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin: 0.75rem 0;
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .callout.info {
+    background: rgba(69,151,211,0.08);
+    border-left: 3px solid var(--light-blue);
+  }
+
+  .callout.warn {
+    background: rgba(245,187,65,0.1);
+    border-left: 3px solid var(--orange);
+  }
+
+  .callout.success {
+    background: rgba(91,194,167,0.1);
+    border-left: 3px solid var(--green);
+  }
+
+  .callout.danger {
+    background: rgba(157,29,150,0.07);
+    border-left: 3px solid var(--purple);
+  }
+
+  .callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.05rem; }
+  .callout-text { color: #333; }
+  .callout-text strong { font-weight: 600; color: #111; }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0 1rem;
+    font-size: 0.875rem;
+  }
+
+  th {
+    background: var(--blue);
+    color: white;
+    font-family: var(--font-head);
+    font-weight: 600;
+    padding: 0.6rem 0.875rem;
+    text-align: left;
+    font-size: 0.8rem;
+  }
+
+  td {
+    padding: 0.55rem 0.875rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tr:nth-child(even) td { background: #F7FAFC; }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.825em;
+    background: rgba(0,85,150,0.08);
+    color: var(--blue);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+
+  pre code {
+    background: none;
+    color: #E2E8F0;
+    padding: 0;
+    font-size: 0.825rem;
+  }
+
+  /* ── Section divider ── */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--light-blue), var(--green), transparent);
+    margin: 2.5rem 0;
+  }
+
+  /* ── File tree ── */
+  .file-tree {
+    background: var(--code-bg);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.825rem;
+    line-height: 1.8;
+    color: #E2E8F0;
+    margin: 0.75rem 0 1rem;
+    border-left: 3px solid var(--green);
+  }
+
+  .ft-dir  { color: #76E4F7; }
+  .ft-file { color: #E2E8F0; }
+  .ft-note { color: var(--orange); font-style: italic; font-size: 0.75rem; }
+
+  /* ── Summary box ── */
+  .summary-box {
+    background: linear-gradient(135deg, var(--blue) 0%, #003a6e 100%);
+    color: white;
+    border-radius: 14px;
+    padding: 2rem 2.5rem;
+    margin-top: 3rem;
+  }
+
+  .summary-box h2 {
+    font-family: var(--font-head);
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: white;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .summary-item {
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 0.875rem 1rem;
+  }
+
+  .summary-item .si-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.55);
+    font-family: var(--font-head);
+    font-weight: 600;
+  }
+
+  .summary-item .si-value {
+    font-size: 0.925rem;
+    margin-top: 0.2rem;
+    color: var(--green);
+    font-family: var(--font-mono);
+  }
+
+  h2.section-heading {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: var(--blue);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Sidebar ───────────────────────────────────────────────────────────── -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-square">I</div>
+      <span class="logo-text">Improving</span>
+    </div>
+    <div class="product-name">AI Incident Agent — Setup Guide</div>
+  </div>
+
+  <div class="nav-section">Prerequisites</div>
+  <a href="#prereqs" class="nav-item"><span class="num">00</span>Requirements</a>
+
+  <div class="nav-section">Setup</div>
+  <a href="#step1" class="nav-item"><span class="num">01</span>Project structure</a>
+  <a href="#step2" class="nav-item"><span class="num">02</span>GitHub repo</a>
+  <a href="#step3" class="nav-item"><span class="num">03</span>Jira project</a>
+  <a href="#step4" class="nav-item"><span class="num">04</span>API tokens</a>
+  <a href="#step5" class="nav-item"><span class="num">05</span>Configure .env</a>
+
+  <div class="nav-section">Kubernetes</div>
+  <a href="#step6" class="nav-item"><span class="num">06</span>Start minikube</a>
+  <a href="#step7" class="nav-item"><span class="num">07</span>Build & deploy</a>
+  <a href="#step8" class="nav-item"><span class="num">08</span>Verify failure</a>
+
+  <div class="nav-section">Agent</div>
+  <a href="#step9" class="nav-item"><span class="num">09</span>Install Python deps</a>
+  <a href="#step10" class="nav-item"><span class="num">10</span>Run the agent</a>
+  <a href="#step11" class="nav-item"><span class="num">11</span>Apply the fix</a>
+
+  <div class="nav-section">Reference</div>
+  <a href="#troubleshoot" class="nav-item"><span class="num">★</span>Troubleshooting</a>
+  <a href="#arch" class="nav-item"><span class="num">★</span>Architecture</a>
+</nav>
+
+<!-- ── Main ─────────────────────────────────────────────────────────────── -->
+<div class="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">🤖 Demo Guide</div>
+    <h1>AI-Powered <span>Incident Response</span><br>in Kubernetes</h1>
+    <p class="hero-sub">
+      Build a local AI agent that automatically inspects pods, reads logs,
+      correlates Git commits, creates a Jira incident, and proposes a fix —
+      zero manual context-switching required.
+    </p>
+    <div class="hero-meta">
+      <div class="meta-chip"><div class="dot"></div> From zero to demo in ~30 min</div>
+      <div class="meta-chip"><div class="dot" style="background:var(--orange)"></div> Free-tier compatible</div>
+      <div class="meta-chip"><div class="dot" style="background:var(--light-blue)"></div> minikube · GitHub · Jira · Claude API</div>
+    </div>
+  </div>
+
+  <!-- Flow -->
+  <div class="flow-section">
+    <div class="section-label">Agent execution flow</div>
+    <h2 style="font-family:var(--font-head);font-size:1.1rem;font-weight:700;color:var(--blue);margin-bottom:0.25rem;">
+      5-phase autonomous investigation loop
+    </h2>
+    <div class="flow-diagram">
+      <div class="flow-node"><div class="icon">☸️</div><div class="label">K8s Inspect</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="icon">🤖</div><div class="label">Claude Analyse</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="icon">🐙</div><div class="label">GitHub Search</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="icon">🤖</div><div class="label">Claude RCA</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="icon">📋</div><div class="label">Jira Incident</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><div class="icon">🔧</div><div class="label">Fix Proposed</div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── 00 Prerequisites ── -->
+    <div class="step-block" id="prereqs">
+      <div class="step-header">
+        <div class="step-num" style="background:var(--gray)">00</div>
+        <div class="step-title">Prerequisites — what you need installed</div>
+      </div>
+      <div class="step-body">
+        <table>
+          <thead><tr><th>Tool</th><th>Version</th><th>Install</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Docker Desktop</strong></td><td>Any recent</td><td><code>docker.com/get-started</code></td></tr>
+            <tr><td><strong>minikube</strong></td><td>v1.32+</td><td><code>brew install minikube</code> or <code>choco install minikube</code></td></tr>
+            <tr><td><strong>kubectl</strong></td><td>v1.28+</td><td>bundled with Docker Desktop or <code>brew install kubectl</code></td></tr>
+            <tr><td><strong>Python</strong></td><td>3.10+</td><td><code>python.org/downloads</code></td></tr>
+            <tr><td><strong>Node.js</strong></td><td>20 LTS</td><td><code>nodejs.org</code> (for local test only)</td></tr>
+            <tr><td><strong>git</strong></td><td>Any</td><td>Pre-installed on most systems</td></tr>
+          </tbody>
+        </table>
+        <div class="callout info">
+          <span class="callout-icon">ℹ️</span>
+          <div class="callout-text">
+            <strong>Free-tier note:</strong> The agent uses <code>claude-haiku-4-5-20251001</code> (cheapest Claude model).
+            All three API keys needed (Anthropic, GitHub, Jira) have free tiers sufficient for this demo.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Step 1 ── -->
+    <h2 class="section-heading" id="step1">📁 Step 1 — Get the project files</h2>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <div class="step-title">Clone or create the project directory</div>
+      </div>
+      <div class="step-body">
+        <p>All project files were generated for you. Download the zip from Claude or copy the files to a local directory.</p>
+        <p>The expected structure is:</p>
+        <div class="file-tree">
+<span class="ft-dir">k8s-incident-demo/</span>
+├── <span class="ft-dir">orders-service/</span>
+│   ├── <span class="ft-file">index.js</span>          <span class="ft-note">← the "broken" Express app</span>
+│   ├── <span class="ft-file">package.json</span>
+│   └── <span class="ft-file">Dockerfile</span>
+├── <span class="ft-dir">k8s/</span>
+│   ├── <span class="ft-file">namespace.yaml</span>
+│   ├── <span class="ft-file">redis.yaml</span>
+│   ├── <span class="ft-file">orders-service.yaml</span>        <span class="ft-note">← has the redis-prd typo</span>
+│   └── <span class="ft-file">orders-service-fixed.yaml</span>  <span class="ft-note">← the fix</span>
+├── <span class="ft-dir">agent/</span>
+│   ├── <span class="ft-file">agent.py</span>          <span class="ft-note">← the AI agent</span>
+│   ├── <span class="ft-file">requirements.txt</span>
+│   └── <span class="ft-file">.env.example</span>
+└── <span class="ft-dir">scripts/</span>
+    ├── <span class="ft-file">setup-repo.sh</span>     <span class="ft-note">← builds git history</span>
+    ├── <span class="ft-file">deploy.sh</span>         <span class="ft-note">← deploys to minikube</span>
+    └── <span class="ft-file">apply-fix.sh</span>      <span class="ft-note">← applies the remediation</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Step 2 ── -->
+    <h2 class="section-heading" id="step2">🐙 Step 2 — Create the GitHub repo</h2>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">2a</div>
+        <div class="step-title">Create a new public GitHub repository</div>
+      </div>
+      <div class="step-body">
+        <p>Go to <strong>github.com → New repository</strong>.</p>
+        <table>
+          <thead><tr><th>Field</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Repository name</td><td><code>k8s-incident-demo</code></td></tr>
+            <tr><td>Visibility</td><td>Public (or Private — both work)</td></tr>
+            <tr><td>Initialize with README</td><td>❌ No (we'll push our own)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">2b</div>
+        <div class="step-title">Build commit history and push</div>
+      </div>
+      <div class="step-body">
+        <p>From your project root, run the setup script. It creates 3 commits: working → docs → broken (the incident commit).</p>
+        <div class="code-label">Terminal</div>
+        <pre><code><span class="hlc">cd k8s-incident-demo</span>
+<span class="hlc">bash scripts/setup-repo.sh</span>
+
+<span class="hlc2"># Then connect and push</span>
+<span class="hlc">git remote add origin https://github.com/YOUR_USERNAME/k8s-incident-demo.git</span>
+<span class="hlc">git push -u origin main</span></code></pre>
+        <div class="callout success">
+          <span class="callout-icon">✅</span>
+          <div class="callout-text">
+            After this step you should have 3 commits in GitHub. The most recent one
+            (<em>"feat: switch to production Redis endpoint (redis-prd)"</em>) is the incident commit the agent will find.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Step 3 ── -->
+    <h2 class="section-heading" id="step3">📋 Step 3 — Set up Jira project</h2>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">3a</div>
+        <div class="step-title">Create a free Jira Cloud account (if needed)</div>
+      </div>
+      <div class="step-body">
+        <p>Go to <strong>atlassian.com/software/jira</strong> → "Get it free". A free account supports up to 10 users and unlimited projects.</p>
+        <p>Your Jira URL will look like: <code>https://your-org.atlassian.net</code></p>
+      </div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">3b</div>
+        <div class="step-title">Create a Scrum or Kanban project</div>
+      </div>
+      <div class="step-body">
+        <p>Projects → Create project → <strong>Scrum</strong> (or any type).</p>
+        <table>
+          <thead><tr><th>Field</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Name</td><td><code>Incidents</code></td></tr>
+            <tr><td>Project key</td><td><code>INC</code></td></tr>
+            <tr><td>Issue types</td><td>Ensure <strong>Bug</strong> is available</td></tr>
+          </tbody>
+        </table>
+        <div class="callout warn">
+          <span class="callout-icon">⚠️</span>
+          <div class="callout-text">
+            <strong>Issue type check:</strong> The agent creates issues with <code>issuetype: Bug</code>.
+            Go to Project settings → Issue types and confirm <strong>Bug</strong> is in the list.
+            If not, add it via the project's issue type scheme.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Step 4 ── -->
+    <h2 class="section-heading" id="step4">🔑 Step 4 — Gather API tokens</h2>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">4a</div>
+        <div class="step-title">Anthropic API key (Claude)</div>
+      </div>
+      <div class="step-body">
+        <p>Go to <strong>console.anthropic.com → API Keys → Create Key</strong>.</p>
+        <p>The free tier includes $5 of credit on sign-up. <code>claude-haiku-4-5</code> costs ~$0.001 per run of this demo.</p>
+        <div class="callout info">
+          <span class="callout-icon">ℹ️</span>
+          <div class="callout-text">Key format: <code>sk-ant-api03-...</code></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">4b</div>
+        <div class="step-title">GitHub Personal Access Token</div>
+      </div>
+      <div class="step-body">
+        <p>Go to <strong>github.com → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</strong>.</p>
+        <table>
+          <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Note</td><td>k8s-incident-demo agent</td></tr>
+            <tr><td>Expiration</td><td>30 days</td></tr>
+            <tr><td>Scopes</td><td>✅ <code>repo</code> (full control of private repos)</td></tr>
+          </tbody>
+        </table>
+        <div class="callout info">
+          <span class="callout-icon">ℹ️</span>
+          <div class="callout-text">Key format: <code>ghp_...</code></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">4c</div>
+        <div class="step-title">Jira API token</div>
+      </div>
+      <div class="step-body">
+        <p>Go to <strong>id.atlassian.com → Manage profile → Security → Create and manage API tokens → Create API token</strong>.</p>
+        <table>
+          <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Label</td><td>k8s-incident-demo</td></tr>
+          </tbody>
+        </table>
+        <div class="callout info">
+          <span class="callout-icon">ℹ️</span>
+          <div class="callout-text">Key format: <code>ATATT3xFf...</code></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Step 5 ── -->
+    <h2 class="section-heading" id="step5">⚙️ Step 5 — Configure .env</h2>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">5</div>
+        <div class="step-title">Create agent/.env from the example file</div>
+      </div>
+      <div class="step-body">
+        <div class="code-label">Terminal</div>
+        <pre><code><span class="hlc">cp agent/.env.example agent/.env</span></code></pre>
+
+        <p>Edit <code>agent/.env</code> and fill in all values:</p>
+        <div class="code-label">agent/.env</div>
+        <pre><code><span class="hlk">ANTHROPIC_API_KEY</span>=<span class="hls">sk-ant-api03-YOUR_KEY_HERE</span>
+
+<span class="hlk">GITHUB_TOKEN</span>=<span class="hls">ghp_YOUR_TOKEN_HERE</span>
+<span class="hlk">GITHUB_REPO</span>=<span class="hls">your-github-username/k8s-incident-demo</span>
+
+<span class="hlk">JIRA_SERVER</span>=<span class="hls">https://your-org.atlassian.net</span>
+<span class="hlk">JIRA_EMAIL</span>=<span class="hls">you@example.com</span>
+<span class="hlk">JIRA_API_TOKEN</span>=<span class="hls">ATATT3xFfGF...</span>
+<span class="hlk">JIRA_PROJECT_KEY</span>=<span class="hls">INC</span>
+
+<span class="hlk">TARGET_SERVICE</span>=<span class="hls">orders-service</span>
+<span class="hlk">K8S_NAMESPACE</span>=<span class="hls">demo</span></code></pre>
+
+        <div class="callout warn">
+          <span class="callout-icon">⚠️</span>
+          <div class="callout-text">
+            <strong>Never commit .env to git.</strong> The <code>.gitignore</code> below protects it.
+            Add this to your repo root if not already present.
+          </div>
+        </div>
+        <div class="code-label">.gitignore</div>
+        <pre><code>agent/.env
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store</code></pre>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Step 6 ── -->
+    <h2 class="section-heading" id="step6">☸️ Step 6 — Start minikube</h2>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">6</div>
+        <div class="step-title">Start a local Kubernetes cluster</div>
+      </div>
+      <div class="step-body">
+        <div class="code-label">Terminal</div>
+        <pre><code><span class="hlc">minikube start --driver=docker --cpus=2 --memory=2048</span>
+
+<span class="hlc2"># Verify it's running</span>
+<span class="hlc">kubectl cluster-info</span>
+<span class="hlc">kubectl get nodes</span></code></pre>
+
+        <div class="callout success">
+          <span class="callout-icon">✅</span>
+          <div class="callout-text">
+            Expected output: <code>minikube   Ready   control-plane   ...   v1.28.x</code>
+          </div>
+        </div>
+        <div class="callout warn">
+          <span class="callout-icon">⚠️</span>
+          <div class="callout-text">
+            <strong>Windows users:</strong> Use PowerShell as Administrator.
+            If you have WSL2, add <code>--driver=hyperv</code> or keep <code>--driver=docker</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Step 7 ── -->
+    <h2 class="section-heading" id="step7">🚀 Step 7 — Build Docker image &amp; deploy</h2>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">7</div>
+        <div class="step-title">Run the deploy script</div>
+      </div>
+      <div class="step-body">
+        <p>This script: points your Docker daemon at minikube, builds the image locally, and applies all Kubernetes manifests.</p>
+        <div class="code-label">Terminal — from project root</div>
+        <pre><code><span class="hlc">bash scripts/deploy.sh</span></code></pre>
+
+        <p>Or run manually step by step:</p>
+        <div class="code-label">Manual equivalent</div>
+        <pre><code><span class="hlc2"># Point Docker at minikube's daemon</span>
+<span class="hlc">eval $(minikube docker-env)</span>
+
+<span class="hlc2"># Build the image (must be done inside minikube's docker)</span>
+<span class="hlc">docker build -t orders-service:latest orders-service/</span>
+
+<span class="hlc2"># Deploy everything</span>
+<span class="hlc">kubectl apply -f k8s/namespace.yaml</span>
+<span class="hlc">kubectl apply -f k8s/redis.yaml</span>
+<span class="hlc">kubectl apply -f k8s/orders-service.yaml</span></code></pre>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Step 8 ── -->
+    <h2 class="section-heading" id="step8">🔴 Step 8 — Verify the failure is visible</h2>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">8</div>
+        <div class="step-title">Confirm pods are failing and logs show Redis errors</div>
+      </div>
+      <div class="step-body">
+        <div class="code-label">Terminal</div>
+        <pre><code><span class="hlc2"># pods should show 0/1 READY</span>
+<span class="hlc">kubectl get pods -n demo</span>
+
+<span class="hlc2"># Look for Redis connection errors in logs</span>
+<span class="hlc">kubectl logs deployment/orders-service -n demo --tail=30</span></code></pre>
+
+        <p>You should see output like this in the logs:</p>
+        <div class="code-label">Expected log output</div>
+        <pre><code><span class="hlo">[orders-service] Listening on port 3000</span>
+<span class="hlo">[orders-service] Configured Redis host: redis-prd:6379</span>
+<span class="hlc2">[orders-service] Redis connection attempt 1 failed. Host: redis-prd:6379</span>
+<span class="hlc2">[orders-service] Redis error: getaddrinfo ENOTFOUND redis-prd | host=redis-prd port=6379</span>
+<span class="hlc2">[orders-service] Redis connection attempt 2 failed. Host: redis-prd:6379</span></code></pre>
+
+        <div class="callout success">
+          <span class="callout-icon">✅</span>
+          <div class="callout-text">
+            The failure is intentional and clearly logged. The agent will extract exactly this
+            hostname (<code>redis-prd</code>) and use it to search GitHub for the misconfiguration.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Step 9 ── -->
+    <h2 class="section-heading" id="step9">🐍 Step 9 — Set up Python environment</h2>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">9</div>
+        <div class="step-title">Create venv and install dependencies</div>
+      </div>
+      <div class="step-body">
+        <div class="code-label">Terminal — from project root</div>
+        <pre><code><span class="hlc2"># Create virtual environment</span>
+<span class="hlc">python3 -m venv .venv</span>
+
+<span class="hlc2"># Activate it (Mac/Linux)</span>
+<span class="hlc">source .venv/bin/activate</span>
+<span class="hlc2"># Activate it (Windows PowerShell)</span>
+<span class="hlc">.\.venv\Scripts\Activate.ps1</span>
+
+<span class="hlc2"># Install dependencies</span>
+<span class="hlc">pip install -r agent/requirements.txt</span></code></pre>
+
+        <div class="callout info">
+          <span class="callout-icon">ℹ️</span>
+          <div class="callout-text">
+            Dependencies: <code>anthropic</code> (Claude API), <code>PyGithub</code> (GitHub REST API),
+            <code>jira</code> (Jira REST API), <code>python-dotenv</code> (env file loader).
+            Total install ~30 MB.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Step 10 ── -->
+    <h2 class="section-heading" id="step10">🤖 Step 10 — Run the AI agent</h2>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">10</div>
+        <div class="step-title">Launch agent.py and watch it work</div>
+      </div>
+      <div class="step-body">
+        <div class="code-label">Terminal</div>
+        <pre><code><span class="hlc">cd agent</span>
+<span class="hlc">python agent.py</span></code></pre>
+
+        <p>The agent will print a live progress trace. Here's what to expect for each phase:</p>
+        <table>
+          <thead><tr><th>Phase</th><th>What happens</th><th>~Time</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1 — K8s data</strong></td><td>Runs <code>kubectl get pods</code>, <code>logs</code>, <code>events</code>, <code>get deployment</code></td><td>5s</td></tr>
+            <tr><td><strong>2 — Claude analysis</strong></td><td>Sends k8s context to Claude Haiku, gets structured JSON with failure mode + suspect config</td><td>3-8s</td></tr>
+            <tr><td><strong>3 — GitHub search</strong></td><td>Fetches recent commits + diff for <code>k8s/orders-service.yaml</code>, sends to Claude</td><td>5-10s</td></tr>
+            <tr><td><strong>4 — Jira incident</strong></td><td>Creates Bug issue with full impact summary, logs, RCA, and fix commands</td><td>2-4s</td></tr>
+            <tr><td><strong>5 — RCA update</strong></td><td>Generates final RCA note, posts it as a Jira comment</td><td>3-5s</td></tr>
+          </tbody>
+        </table>
+        <div class="callout success">
+          <span class="callout-icon">✅</span>
+          <div class="callout-text">
+            At the end you'll see a summary with the Jira ticket URL, culprit commit SHA,
+            and the exact <code>kubectl apply</code> fix command.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Step 11 ── -->
+    <h2 class="section-heading" id="step11">🔧 Step 11 — Apply the fix</h2>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">11</div>
+        <div class="step-title">Remediate the incident using the agent's recommendation</div>
+      </div>
+      <div class="step-body">
+        <p>The agent has told you exactly what to do. Apply it:</p>
+        <div class="code-label">Terminal</div>
+        <pre><code><span class="hlc">bash scripts/apply-fix.sh</span>
+
+<span class="hlc2"># Or manually:</span>
+<span class="hlc">kubectl apply -f k8s/orders-service-fixed.yaml</span>
+<span class="hlc">kubectl rollout status deployment/orders-service -n demo</span></code></pre>
+
+        <p>Verify the service is healthy:</p>
+        <pre><code><span class="hlc">kubectl get pods -n demo</span>
+<span class="hlc2"># All pods should show 2/2 READY</span>
+
+<span class="hlc">minikube service orders-service -n demo --url</span>
+<span class="hlc2"># Copy the URL then:</span>
+<span class="hlc">curl http://&lt;minikube-url&gt;/health</span>
+<span class="hlc2"># Expected: {"status":"healthy","redis":"connected"}</span></code></pre>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Troubleshooting ── -->
+    <h2 class="section-heading" id="troubleshoot">🛠 Troubleshooting</h2>
+
+    <div class="step-block">
+      <div class="step-body" style="padding-left:0">
+        <table>
+          <thead><tr><th>Error</th><th>Cause</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>ImagePullBackOff</code></td>
+              <td>Docker image not in minikube's registry</td>
+              <td>Re-run <code>eval $(minikube docker-env)</code> then <code>docker build</code></td>
+            </tr>
+            <tr>
+              <td><code>JIRAError: 401</code></td>
+              <td>Wrong email or API token</td>
+              <td>Check <code>.env</code> — JIRA_EMAIL must be your Atlassian account email</td>
+            </tr>
+            <tr>
+              <td><code>JIRAError: 400 issuetype</code></td>
+              <td>Bug issue type missing from project</td>
+              <td>Project settings → Issue types → add Bug</td>
+            </tr>
+            <tr>
+              <td><code>GithubException: 404</code></td>
+              <td>Repo name wrong in .env</td>
+              <td>Must be <code>username/repo-name</code> exactly as on GitHub</td>
+            </tr>
+            <tr>
+              <td><code>anthropic.AuthenticationError</code></td>
+              <td>Invalid API key</td>
+              <td>Regenerate at console.anthropic.com</td>
+            </tr>
+            <tr>
+              <td>Pods stuck in <code>Pending</code></td>
+              <td>minikube out of memory</td>
+              <td><code>minikube stop && minikube start --memory=3072</code></td>
+            </tr>
+            <tr>
+              <td>No commits found by GitHub search</td>
+              <td>File history not in repo yet</td>
+              <td>Ensure you ran <code>setup-repo.sh</code> and pushed all 3 commits</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ── Architecture ── -->
+    <h2 class="section-heading" id="arch">🏗 Architecture overview</h2>
+
+    <div class="step-block">
+      <div class="step-body" style="padding-left:0">
+        <p>The agent uses direct API calls — no heavyweight framework, no MCP server required for this demo setup:</p>
+        <table>
+          <thead><tr><th>Component</th><th>How agent connects</th><th>Auth</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Kubernetes</strong></td><td><code>subprocess</code> → <code>kubectl</code> (uses your kubeconfig)</td><td>kubeconfig (~/.kube/config)</td></tr>
+            <tr><td><strong>GitHub</strong></td><td><code>PyGithub</code> → GitHub REST API v3</td><td>Personal access token</td></tr>
+            <tr><td><strong>Jira</strong></td><td><code>jira</code> library → Jira Cloud REST API v3</td><td>Email + API token</td></tr>
+            <tr><td><strong>Claude</strong></td><td><code>anthropic</code> SDK → <code>/v1/messages</code></td><td>API key</td></tr>
+          </tbody>
+        </table>
+        <div class="callout info">
+          <span class="callout-icon">ℹ️</span>
+          <div class="callout-text">
+            <strong>About your Kubernetes MCP server:</strong> This demo uses <code>kubectl</code> subprocess calls
+            which work universally. If you have a running Kubernetes MCP server (like from the
+            <code>kubernetes-mcp-server</code> project), you can replace the kubectl helper functions
+            in <code>agent.py</code> with MCP tool calls for a more production-like integration.
+            The logic structure remains identical.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary box -->
+    <div class="summary-box">
+      <h2>🎯 Demo checklist — quick reference</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="si-label">1. GitHub</div>
+          <div class="si-value">Create repo + run setup-repo.sh</div>
+        </div>
+        <div class="summary-item">
+          <div class="si-label">2. Jira</div>
+          <div class="si-value">Create INC project + get API token</div>
+        </div>
+        <div class="summary-item">
+          <div class="si-label">3. Anthropic</div>
+          <div class="si-value">console.anthropic.com → API key</div>
+        </div>
+        <div class="summary-item">
+          <div class="si-label">4. minikube</div>
+          <div class="si-value">minikube start + bash deploy.sh</div>
+        </div>
+        <div class="summary-item">
+          <div class="si-label">5. .env</div>
+          <div class="si-value">cp .env.example .env + fill values</div>
+        </div>
+        <div class="summary-item">
+          <div class="si-label">6. Run it</div>
+          <div class="si-value">pip install -r requirements.txt && python agent.py</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
