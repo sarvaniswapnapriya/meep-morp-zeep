@@ -5,7 +5,7 @@ metadata:
   namespace: demo
   labels:
     app: orders-service
-    version: "1.0.1"
+    version: "1.0.2"
   annotations:
     change-cause: "feat: switch to production Redis endpoint"
 spec:
